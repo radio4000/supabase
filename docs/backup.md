@@ -34,3 +34,7 @@ Note: If you get permission errors about `supabase_admin`, comment out those lin
 
 See the official Supabase docs for more details:
 https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore#restore-backup-using-cli
+
+## Local read-only copy
+
+`scripts/local-copy.sh` fills a local Postgres 17 (with PostGIS) with production's `public` schema and only the rows the anon key can read; nothing from `auth`. Connect to production with a login that has anon's rights and no more, created once in the SQL editor: `create role r4_dump login password '…' in role anon; alter role r4_dump set default_transaction_read_only = on;`. Then run `PROD_DB_URL=… R4_RO_PASSWORD=… scripts/local-copy.sh` (session pooler URL, user `r4_dump.<project-ref>`) and query the `r4` database as `r4_ro`, which is read-only and sees what anon sees.
