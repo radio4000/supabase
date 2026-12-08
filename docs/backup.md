@@ -34,3 +34,7 @@ Note: If you get permission errors about `supabase_admin`, comment out those lin
 
 See the official Supabase docs for more details:
 https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore#restore-backup-using-cli
+
+## Local read-only copy
+
+On r4box, `scripts/local-copy.sh` replaces a local Postgres 17 + PostGIS (unpacked under `~/.local/share/r4-local-db`, no root) with production's `public` schema and the rows the anon key can read; nothing from `auth`. It reads production's URL from `~/.config/r4-local-db/prod.url` (chmod 600), for a login that can only read what anon reads (`create role r4_dump login password '…' in role anon; alter role r4_dump set default_transaction_read_only = on;`) and writes `pgro.url` beside it for the read-only `r4_ro` role: `PGRO_URL_FILE=~/.config/r4-local-db/pgro.url PGRO_ALLOW_LOCAL_PLAINTEXT=1 pgro`.
